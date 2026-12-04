@@ -1,4 +1,6 @@
-# Validação do Spekta
+# Validação do EspectraPigmentos
+
+A parte de processamento (seções 1 a 3) foi validada na versão 1.0, publicada com o nome Spekta; o cálculo não mudou na versão 2.0. A seção 5 cobre o módulo de pigmentos, novo na versão 2.0.
 
 ## 1. Comparação com o Spectroscopy Pro-Tools (dados reais)
 
@@ -47,9 +49,34 @@ python3 referencia_independente.py <pasta .SSM> <pairs.json> <pasta Pro-Tools> s
 
 ## 4. Testes automáticos
 
-A pasta `tests/` tem 15 testes que rodam sozinhos no GitHub a cada alteração (aba Actions): arredondamento
+A pasta `tests/` tem 22 testes que rodam sozinhos no GitHub a cada alteração (aba Actions): arredondamento
 conferido com um oráculo decimal, grade e interpolação, leitura dos arquivos, refletância comparada com uma
-implementação independente em dados sintéticos realistas, formato do CSV, médias, leitura dos nomes e
-ausência de envio de dados pela internet.
+implementação independente em dados sintéticos realistas, formato do CSV, médias, leitura dos nomes,
+ausência de envio de dados pela internet e, no módulo de pigmentos, índices, correlações e PLSR (seção 5).
 
 Para rodar no computador: `node --test` na pasta do repositório.
+
+
+## 5. Módulo de pigmentos (versão 2.0)
+
+`referencia_pigmentos.py` gera valores de referência com bibliotecas independentes, e o teste
+`tests/pigmentos.test.mjs` compara o código publicado com eles:
+
+| O que | Referência | Maior diferença |
+|---|---|---|
+| 24 índices espectrais | fórmulas dos artigos originais, em NumPy | < 10⁻⁹ (relativa) |
+| Correlação de Pearson, valor-p e Spearman | SciPy `pearsonr`, `spearmanr` | < 10⁻¹² (valor-p < 10⁻⁶) |
+| PLSR (ajuste) | scikit-learn `PLSRegression(scale=True)` | < 10⁻⁹ |
+| Validação por grupos | scikit-learn `GroupKFold` + `PLSRegression` | < 10⁻⁹ |
+
+Os índices e suas referências:
+
+| Pigmento | Índices |
+|---|---|
+| Antocianina | ARI (Gitelson et al., 2001), mARI (Gitelson et al., 2006), ACI (van den Berg & Perkins, 2005), NARI (Bayle et al., 2019), NDAI (Kim & van Iersel, 2023) |
+| Carotenoides | CRI550 e CRI700 (Gitelson et al., 2002), mCRI550 (Gitelson et al., 2006), CARI (Zhou et al., 2017), PSNDc (Blackburn, 1998), PSRI (Merzlyak et al., 1999), SIPI (Peñuelas et al., 1995) |
+| Clorofila | CIred-edge e CIgreen (Gitelson et al., 2003), mND705 (Sims & Gamon, 2002), MTCI (Dash & Curran, 2004), NDRE (Gitelson & Merzlyak, 1994), REP (Guyot & Baret, 1988), MCARI/OSAVI (Daughtry et al., 2000), TCARI/OSAVI (Haboudane et al., 2002), CIant550 e CIant705 (Huang et al., 2014) |
+| Outros | PRI (Gamon et al., 1992), NDVI (Rouse et al., 1974) |
+
+A classe de confiança segue o RPD (desvio-padrão ÷ erro de previsão; Chang et al., 2001): abaixo de 1,4
+não confiável; 1,4–2 separa alto e baixo; 2–2,5 quantificação aproximada; acima de 2,5 boa quantificação.
