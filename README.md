@@ -6,7 +6,7 @@ Aplicativo para processar leituras de espectrorradiômetro (arquivos `.SSM` do S
 
 **Acesse:** https://espectrapigmentos.github.io/
 
-Versão 2.0. A versão 1.0 (só processamento) foi publicada com o nome Spekta.
+Versão 1.0. Uma versão anterior, só com a parte de processamento, foi publicada em novembro de 2026 com o nome Spekta.
 
 ## O que ele faz
 
