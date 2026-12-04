@@ -1,6 +1,6 @@
 # Validação do EspectraPigmentos
 
-A parte de processamento (seções 1 a 3) foi validada na versão 1.0, publicada com o nome Spekta; o cálculo não mudou na versão 2.0. A seção 5 cobre o módulo de pigmentos, novo na versão 2.0.
+A parte de processamento (seções 1 a 3) foi validada na versão anterior, publicada com o nome Spekta (v1.0); o cálculo não mudou. A seção 5 cobre o módulo de pigmentos.
 
 ## 1. Comparação com o Spectroscopy Pro-Tools (dados reais)
 
@@ -57,7 +57,7 @@ ausência de envio de dados pela internet e, no módulo de pigmentos, índices, 
 Para rodar no computador: `node --test` na pasta do repositório.
 
 
-## 5. Módulo de pigmentos (versão 2.0)
+## 5. Módulo de pigmentos
 
 `referencia_pigmentos.py` gera valores de referência com bibliotecas independentes, e o teste
 `tests/pigmentos.test.mjs` compara o código publicado com eles:
