@@ -1,4 +1,4 @@
-// Testes automáticos do Spekta
+// Testes automáticos do núcleo de processamento do EspectraPigmentos
 // Rodar: node --test tests/
 // O núcleo de cálculo é lido direto do index.html publicado, sem cópias.
 
