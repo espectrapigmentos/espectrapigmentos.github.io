@@ -30,9 +30,9 @@ ref.r = ref.wl.map(w => 0.05 + 0.45 / (1 + Math.exp(-(w - 715) / 12)) + 0.04 * M
 
 const perto = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)), `${msg}: ${a} x ${b}`);
 
-test("os 24 índices dão o mesmo valor das fórmulas publicadas", () => {
+test("os 41 índices dão o mesmo valor das fórmulas publicadas", () => {
   const val = Pig.indices({ wl: ref.wl, val: ref.r });
-  assert.equal(Pig.INDICES.length, 24);
+  assert.equal(Pig.INDICES.length, 41);
   for (const [id, esperado] of Object.entries(ref.indices)) perto(val[id], esperado, 1e-9, id);
 });
 

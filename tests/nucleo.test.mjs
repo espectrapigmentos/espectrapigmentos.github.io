@@ -199,11 +199,32 @@ test("nome de saída: média da parcela remove o campo planta", () => {
   assert.equal(Core.render("{tratamento} R{repeticao} L{leitura}", { tratamento: "CONTROLE", repeticao: "3", leitura: "1" }, "leitura"), "CONTROLE R3");
 });
 
+/* ---------- Bibliotecas embutidas (uso sem internet) ---------- */
+// JSZip e SheetJS vão dentro do index.html para o aplicativo funcionar sem internet.
+// O teste confere que são exatamente os arquivos oficiais publicados no npm (mesmo SHA-256).
+const LIB_JSZIP_INI = "/* JSZip 3.10.1 (c) Stuart Knightley, licença MIT ou GPLv3; embutido para uso sem internet */\n";
+const jszipIni = html.indexOf(LIB_JSZIP_INI) + LIB_JSZIP_INI.length;
+const jszipFim = html.indexOf("\n</script>", jszipIni);
+const xlsxIni = html.indexOf('<script type="text/plain" id="lib-xlsx">');
+const xlsxFim = html.indexOf("</script>", xlsxIni);
+const sha256 = (b) => createHash("sha256").update(b).digest("hex");
+
+test("bibliotecas embutidas são as oficiais: JSZip 3.10.1 e SheetJS 0.18.5", async () => {
+  assert.ok(jszipIni > LIB_JSZIP_INI.length && jszipFim > jszipIni, "JSZip não encontrado");
+  assert.equal(sha256(html.slice(jszipIni, jszipFim)), "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e");
+  assert.ok(xlsxIni > 0 && xlsxFim > xlsxIni, "SheetJS não encontrado");
+  const { gunzipSync } = await import("node:zlib");
+  const b64 = html.slice(html.indexOf(">", xlsxIni) + 1, xlsxFim).trim();
+  assert.equal(sha256(gunzipSync(Buffer.from(b64, "base64"))), "c9506197caf809a075b6dee1da0d36fb19da7158ffe8a88e7b0c96c5d8623c99");
+});
+
 /* ---------- Privacidade ---------- */
 test("o aplicativo não envia dados: sem chamadas de rede no código", () => {
+  // código do próprio aplicativo (as bibliotecas oficiais, conferidas acima, ficam de fora)
+  const proprio = html.slice(0, jszipIni) + html.slice(jszipFim, xlsxIni) + html.slice(xlsxFim);
   for (const proibido of ["fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "EventSource"]) {
-    assert.ok(!html.includes(proibido), `encontrado: ${proibido}`);
+    assert.ok(!proprio.includes(proibido), `encontrado: ${proibido}`);
   }
-  const hosts = new Set([...html.matchAll(/https?:\/\/([^/"' )<]+)/g)].map((m) => m[1]));
-  assert.deepEqual([...hosts].sort(), ["cdnjs.cloudflare.com", "fonts.googleapis.com"]);
+  const hosts = new Set([...proprio.matchAll(/https?:\/\/([^/"' )<]+)/g)].map((m) => m[1]));
+  assert.deepEqual([...hosts].sort(), ["fonts.googleapis.com"]); // só as fontes do texto
 });
