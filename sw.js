@@ -1,6 +1,6 @@
 /* EspectraPigmentos: guarda o aplicativo no computador para funcionar sem internet.
    A versão do cache muda a cada nova versão do index.html, então a atualização chega sozinha. */
-const CACHE = "espectrapigmentos-1.0-ddedf59c03d4";
+const CACHE = "espectrapigmentos-1.0-c143a6dc04df";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
